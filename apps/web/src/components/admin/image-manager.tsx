@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { Spinner } from './ui';
 import { errMsg } from './utils';
@@ -10,6 +10,7 @@ const MAX_IMAGES = 10;
 
 export function ImageManager({ images, onChange, max = MAX_IMAGES, disabled }: { images: string[]; onChange: (next: string[]) => void; max?: number; disabled?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [uploading, setUploading] = useState(false);
   const [url, setUrl] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -83,8 +84,8 @@ export function ImageManager({ images, onChange, max = MAX_IMAGES, disabled }: {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="sr-only" id="img-upload" onChange={(e) => void upload(e.target.files)} disabled={disabled || uploading || full} />
-        <label htmlFor="img-upload" className={`btn-ghost cursor-pointer ${disabled || uploading || full ? 'pointer-events-none opacity-50' : ''}`}>
+        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="sr-only" id={inputId} onChange={(e) => void upload(e.target.files)} disabled={disabled || uploading || full} />
+        <label htmlFor={inputId} className={`btn-ghost cursor-pointer ${disabled || uploading || full ? 'pointer-events-none opacity-50' : ''}`}>
           {uploading ? <Spinner /> : <ImagePlus className="h-4 w-4" aria-hidden />} Enviar imagens
         </label>
         <span className="text-xs text-ink/50">
