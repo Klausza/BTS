@@ -1,10 +1,9 @@
 'use client';
 
 import { Loader2 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { AuthShell, Field, useRedirectIfLoggedIn, useReturnTo, useSearchSuffix, validEmail } from '@/components/site/forms';
+import { AuthShell, Field, useRedirectIfLoggedIn, useReturnTo, validEmail } from '@/components/site/forms';
 import { Alert } from '@/components/site/ui';
 import { useSession } from '@/components/providers';
 import { api } from '@/lib/api';
@@ -13,7 +12,6 @@ function LoginForm() {
   const router = useRouter();
   const { refresh } = useSession();
   const to = useReturnTo();
-  const raw = useSearchSuffix();
   useRedirectIfLoggedIn(to);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,25 +40,12 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title="Entrar"
-      subtitle="Acesse sua conta para comprar números e acompanhar seus pedidos."
-      footer={
-        <>
-          Ainda não tem conta?{' '}
-          <Link href={`/cadastro${raw}`} className="font-medium text-soft hover:underline">
-            Cadastre-se
-          </Link>
-        </>
-      }
+      title="Área do administrador"
+      subtitle="Acesso apenas para o administrador da rifa. Para comprar números não é preciso entrar: é só escolher na página da rifa."
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="E-mail" id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <Field label="Senha" id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-        <div className="text-right">
-          <Link href="/esqueci-senha" className="text-xs text-soft hover:underline">
-            Esqueci minha senha
-          </Link>
-        </div>
         {error && <Alert>{error}</Alert>}
         <button className="btn-primary w-full py-3" disabled={busy}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />} Entrar
