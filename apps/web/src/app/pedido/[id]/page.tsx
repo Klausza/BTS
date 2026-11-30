@@ -134,7 +134,7 @@ export default function OrderPage() {
           {order.pixCode || (order.provider === 'manual' && site.pix.qrImageUrl) ? (
             <div className="grid gap-6 sm:grid-cols-[220px_1fr]">
               <div className="mx-auto rounded-2xl bg-white p-3">
-                {order.provider === 'manual' && site.pix.qrImageUrl ? (
+                {order.provider === 'manual' && site.pix.qrImageUrl && !order.pixCode ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={site.pix.qrImageUrl} alt="QR Code do PIX" className="h-[196px] w-[196px] object-contain" />
                 ) : (
