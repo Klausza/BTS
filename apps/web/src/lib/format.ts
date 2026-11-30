@@ -32,3 +32,6 @@ export const RAFFLE_STATUS: Record<string, { label: string; tone: string }> = {
   DRAWN: { label: 'Sorteada', tone: 'bg-accent/20 text-soft ring-accent/40' },
   CANCELLED: { label: 'Cancelada', tone: 'bg-rose-400/15 text-rose-200 ring-rose-300/30' },
 };
+
+/** Quem comprou sem cadastro recebe um e-mail interno nesse domínio; não tem senha nem e-mail real. */
+export const isGuest = (email: string | null | undefined) => !!email && email.endsWith('@convidado.invalid');

@@ -2,6 +2,7 @@
 
 import { Bell, CircleHelp, Gift, Home, LogOut, Menu, Shield, Sparkles, Trophy, User, X } from 'lucide-react';
 import Link from 'next/link';
+import { isGuest } from '@/lib/format';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -97,9 +98,11 @@ export function Header() {
                 </span>
                 <span className="max-w-[8rem] truncate">{me.name.split(' ')[0]}</span>
               </Link>
-              <button className="hidden h-9 w-9 place-items-center rounded-full text-ink/75 transition hover:bg-rose-500/15 hover:text-rose-200 sm:grid" aria-label="Sair" title="Sair" onClick={signOut}>
-                <LogOut className="h-4 w-4" />
-              </button>
+              {!isGuest(me.email) && (
+                <button className="hidden h-9 w-9 place-items-center rounded-full text-ink/75 transition hover:bg-rose-500/15 hover:text-rose-200 sm:grid" aria-label="Sair" title="Sair" onClick={signOut}>
+                  <LogOut className="h-4 w-4" />
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -131,9 +134,11 @@ export function Header() {
                   Painel administrativo
                 </Link>
               )}
-              <button className="rounded-lg px-3 py-2 text-left text-sm text-ink/80 hover:bg-white/5" onClick={signOut}>
-                Sair
-              </button>
+              {!isGuest(me.email) && (
+                <button className="rounded-lg px-3 py-2 text-left text-sm text-ink/80 hover:bg-white/5" onClick={signOut}>
+                  Sair
+                </button>
+              )}
             </>
           ) : (
             <Link href="/entrar" className="rounded-lg px-3 py-2 text-sm text-ink/80 hover:bg-white/5">

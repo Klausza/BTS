@@ -6,6 +6,7 @@ import { Field, maskPhone } from '@/components/site/forms';
 import { Alert } from '@/components/site/ui';
 import { useSession } from '@/components/providers';
 import { api } from '@/lib/api';
+import { isGuest } from '@/lib/format';
 
 const maskedCpf = (c: string | null) => {
   const d = (c ?? '').replace(/\D/g, '');
@@ -32,7 +33,8 @@ export default function ProfilePage() {
     setSaving(true);
     setMsg(null);
     try {
-      await api('/auth/me', { method: 'PATCH', body: { name: name.trim(), phone: phone.replace(/\D/g, '') } });
+      const digits = phone.replace(/\D/g, '');
+      await api('/auth/me', { method: 'PATCH', body: { name: name.trim(), ...(digits ? { phone: digits } : {}) } });
       await refresh();
       setMsg({ tone: 'success', text: 'Perfil atualizado.' });
     } catch (err) {
@@ -59,6 +61,26 @@ export default function ProfilePage() {
     } finally {
       setPwBusy(false);
     }
+  }
+
+  if (isGuest(me.email)) {
+    return (
+      <form onSubmit={save} className="card mx-auto max-w-xl space-y-4 p-6" noValidate>
+        <div>
+          <h2 className="font-display text-lg font-semibold">Seus dados</h2>
+          <p className="mt-1 text-sm text-ink/60">É assim que você aparece no sorteio. O WhatsApp é usado só para avisar se você ganhar.</p>
+        </div>
+        <Field label="Seu nome" id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label="WhatsApp (opcional)" id="phone" type="tel" inputMode="numeric" placeholder="(00) 00000-0000" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} />
+        <p className="rounded-xl bg-bg/50 p-3 text-xs text-ink/60 ring-1 ring-white/10">
+          Você comprou sem cadastro: seus pedidos ficam ligados a este navegador. Para acompanhar, volte ao site por este mesmo aparelho.
+        </p>
+        {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+        <button className="btn-primary" disabled={saving}>
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />} Salvar
+        </button>
+      </form>
+    );
   }
 
   return (
