@@ -11,7 +11,8 @@ import { api } from '@/lib/api';
 function LoginForm() {
   const router = useRouter();
   const { refresh } = useSession();
-  const to = useReturnTo();
+  const back = useReturnTo();
+  const to = back === '/minha-conta' ? '/admin' : back;
   useRedirectIfLoggedIn(to);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
