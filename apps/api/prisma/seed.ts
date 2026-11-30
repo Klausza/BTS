@@ -21,7 +21,8 @@ async function main() {
     create: { name: 'Administração', email, passwordHash: await bcrypt.hash(password, 11), role: 'ADMIN', acceptedTermsAt: new Date() },
   });
 
-  if ((await prisma.raffle.count()) === 0) {
+  // Em produção SEED_DEMO=false: cria só o administrador, sem a rifa de exemplo.
+  if (process.env.SEED_DEMO !== 'false' && (await prisma.raffle.count()) === 0) {
     const seed = randomBytes(32).toString('hex');
     await prisma.raffle.create({
       data: {
