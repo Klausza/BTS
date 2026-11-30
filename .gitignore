@@ -11,3 +11,5 @@ apps/api/uploads/*
 *.log
 .env.*
 !.env.example
+ACESSO-ADMIN-PRODUCAO.txt
+.netlify
