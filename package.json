@@ -1,0 +1,25 @@
+{
+  "name": "bts-galaxy",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "db:local": "node scripts/local-db.mjs",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "test": "npm test -w apps/api"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@17.12.0-beta.19": true,
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+.data/
+dist/
+.next/
+apps/api/uploads/*
+!apps/api/uploads/1796004029968-5ab6f223803c.webp
+!apps/api/uploads/1796004693045-461a77f5fd48.webp
+!apps/api/uploads/1796004029961-03573db4e756.webp
+!apps/api/uploads/1796004029952-89d20fb3c572.webp
+.env
+*.log
+.env.*
+!.env.example

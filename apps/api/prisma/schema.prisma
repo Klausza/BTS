@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RaffleStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  DRAWN
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+  REFUND_REQUIRED
+  REFUNDED
+}
+
+enum TicketStatus {
+  RESERVED
+  SOLD
+}
+
+model User {
+  id              String         @id @default(cuid())
+  name            String
+  email           String         @unique
+  passwordHash    String
+  cpf             String?        @unique
+  phone           String?
+  role            Role           @default(USER)
+  acceptedTermsAt DateTime
+  birthDate       DateTime?
+  createdAt       DateTime       @default(now())
+  orders          Order[]
+  tickets         Ticket[]
+  notifications   Notification[]
+  resetTokens     PasswordReset[]
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Raffle {
+  id                 String       @id @default(cuid())
+  slug               String       @unique
+  title              String
+  subtitle           String?
+  description        String
+  prize              String
+  images             String[]
+  totalNumbers       Int
+  priceCents         Int
+  minPerOrder        Int          @default(1)
+  maxPerOrder        Int          @default(500)
+  reservationMinutes Int          @default(15)
+  /// [{ "minQty": 10, "percentOff": 5 }, ...]
+  discountTiers      Json         @default("[]")
+  quickBuyOptions    Int[]        @default([5, 10, 25, 50, 100])
+  status             RaffleStatus @default(DRAFT)
+  salesStartAt       DateTime?
+  salesEndAt         DateTime?
+  drawAt             DateTime?
+  /// Número do certificado de autorização (SPA/MF) exigido para vender
+  legalAuthorization String?
+  drawRules          String?
+  soldCount          Int          @default(0)
+  featured           Boolean      @default(false)
+  /// Semente secreta do sorteio; só é revelada depois do sorteio
+  drawSeed           String
+  drawSeedHash       String
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  orders             Order[]
+  tickets            Ticket[]
+  draw               Draw?
+
+  @@index([status])
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  code             String      @unique
+  userId           String
+  raffleId         String
+  quantity         Int
+  requestedNumbers Int[]
+  unitPriceCents   Int
+  discountCents    Int
+  totalCents       Int
+  status           OrderStatus @default(PENDING)
+  expiresAt        DateTime
+  paidAt           DateTime?
+  provider         String
+  paymentId        String?     @unique
+  pixCode          String?
+  lastCheckedAt    DateTime?
+  note             String?
+  createdAt        DateTime    @default(now())
+  user             User        @relation(fields: [userId], references: [id])
+  raffle           Raffle      @relation(fields: [raffleId], references: [id])
+  tickets          Ticket[]
+
+  @@index([status, expiresAt])
+  @@index([userId, createdAt])
+  @@index([raffleId, status])
+}
+
+model Ticket {
+  raffleId      String
+  number        Int
+  orderId       String
+  userId        String
+  status        TicketStatus
+  reservedUntil DateTime?
+  createdAt     DateTime     @default(now())
+  raffle        Raffle       @relation(fields: [raffleId], references: [id])
+  order         Order        @relation(fields: [orderId], references: [id])
+  user          User         @relation(fields: [userId], references: [id])
+
+  @@id([raffleId, number])
+  @@index([orderId])
+  @@index([userId, raffleId])
+}
+
+model Draw {
+  id              String   @id @default(cuid())
+  raffleId        String   @unique
+  winningNumber   Int
+  winnerUserId    String
+  winnerOrderId   String
+  seed            String
+  seedHash        String
+  externalEntropy String
+  soldCount       Int
+  soldListHash    String
+  digest          String
+  algorithm       String
+  performedById   String
+  performedAt     DateTime @default(now())
+  raffle          Raffle   @relation(fields: [raffleId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg: 16 9 31;
+  --c-surface: 36 17 63;
+  --c-primary: 103 58 183;
+  --c-accent: 168 121 237;
+  --c-soft: 217 195 255;
+  --c-text: 242 233 255;
+  color-scheme: dark;
+}
+
+html {
+  background: rgb(var(--c-bg));
+}
+
+body {
+  @apply bg-bg text-ink font-sans antialiased min-h-screen;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgb(var(--c-primary) / 0.35), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgb(var(--c-accent) / 0.18), transparent 60%),
+    linear-gradient(rgb(var(--c-bg) / 0.45), rgb(var(--c-bg) / 0.7)),
+    url('/bg-galaxia.webp');
+  background-size: auto, auto, auto, cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgb(var(--c-text) / 0.8), transparent),
+    radial-gradient(1px 1px at 120px 80px, rgb(var(--c-soft) / 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 200px 160px, rgb(var(--c-text) / 0.7), transparent),
+    radial-gradient(1px 1px at 300px 40px, rgb(var(--c-accent) / 0.7), transparent),
+    radial-gradient(1px 1px at 360px 220px, rgb(var(--c-text) / 0.5), transparent);
+  background-size: 400px 260px;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stars {
+    animation: drift 120s linear infinite;
+  }
+  @keyframes drift {
+    to {
+      background-position: 400px 260px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neon-pulse {
+    animation: neon-pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes neon-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+    52% { filter: brightness(0.92); }
+    54% { filter: brightness(1.15); }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-surface/70 ring-1 ring-white/10 backdrop-blur-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-soft disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-primary to-accent text-white shadow-glow hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn bg-white/5 text-ink ring-1 ring-white/10 hover:bg-white/10;
+  }
+  .btn-danger {
+    @apply btn bg-rose-500/15 text-rose-200 ring-1 ring-rose-400/30 hover:bg-rose-500/25;
+  }
+  .input {
+    @apply w-full rounded-xl bg-bg/60 px-3.5 py-2.5 text-sm text-ink ring-1 ring-white/10 placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-accent;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-soft/80;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1;
+  }
+  .panel {
+    @apply rounded-2xl bg-gradient-to-b from-surface/80 to-bg/80 ring-1 ring-accent/25 shadow-[0_0_40px_-12px_rgb(var(--c-primary)/0.7)];
+  }
+  .tile {
+    @apply rounded-xl bg-bg/50 ring-1 ring-accent/20;
+  }
+  .neon-text {
+    text-shadow:
+      0 0 1px rgb(255 255 255 / 0.9),
+      0 0 3px rgb(var(--c-soft) / 0.9),
+      0 0 8px rgb(var(--c-accent) / 0.9),
+      0 0 18px rgb(var(--c-accent) / 0.65),
+      0 0 36px rgb(var(--c-primary) / 0.6),
+      0 0 64px rgb(var(--c-primary) / 0.4);
+  }
+  .neon-soft {
+    text-shadow:
+      0 0 2px rgb(var(--c-soft) / 0.7),
+      0 0 8px rgb(var(--c-accent) / 0.55),
+      0 0 20px rgb(var(--c-primary) / 0.45);
+  }
+  .text-gradient {
+    @apply bg-gradient-to-r from-soft via-accent to-soft bg-clip-text text-transparent;
+  }
+}

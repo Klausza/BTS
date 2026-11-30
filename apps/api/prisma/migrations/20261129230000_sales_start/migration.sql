@@ -1,0 +1,1 @@
+ALTER TABLE "Raffle" ADD COLUMN "salesStartAt" TIMESTAMP(3);
